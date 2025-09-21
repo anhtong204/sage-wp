@@ -1,0 +1,56 @@
+services:
+  wordpress: 
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - 8080:80
+    volumes:
+      - composer:/var/www/html/composer
+      - wordpress:/var/www/html
+      - ./wordpress/composer.json:/var/www/html/composer.json
+      - ./wordpress/composer.lock:/var/www/html/composer.lock
+      - ./wordpress/wp-content/uploads:/var/www/html/wp-content/uploads
+      - ./wordpress/wp-content/plugins:/var/www/html/wp-content/plugins
+      - ./wordpress/wp-content/themes:/var/www/html/wp-content/themes
+      - ./wordpress/wp-config.php:/var/www/html/wp-config.php
+    networks:
+      - default
+  db:
+    image: mysql:8.0
+    ports:
+      - 8086:3306
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: wordpress
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+    networks:
+      - default
+    volumes:
+      - db:/var/lib/mysql
+      - ./data/wordpress.sql:/docker-entrypoint-initdb.d/wordpress.sql
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    ports:
+      - 8090:80
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: rootpassword
+      MYSQL_ROOT_PASSWORD: rootpassword
+    depends_on:
+      - db
+    networks:
+      - default
+networks:
+  default:
+    driver: bridge
+
+volumes:
+  db:
+  composer:
+  wordpress:
+  pnpm_store:
+    external: true
